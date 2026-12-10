@@ -335,6 +335,11 @@ function getCompleteSidebar(): SidebarConfig {
           route: '/tally-import',
         },
         {
+          label: t`Bank Reconciliation`,
+          name: 'bank-reconciliation',
+          route: '/bank-reconciliation',
+        },
+        {
           label: t`Print Templates`,
           name: 'print-template',
           route: `/list/PrintTemplate/${t`Print Templates`}`,

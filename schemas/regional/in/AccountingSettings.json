@@ -7,6 +7,20 @@
       "fieldtype": "Data",
       "placeholder": "27AAAAA0000A1Z5",
       "section": "Default"
+    },
+    {
+      "fieldname": "upiId",
+      "label": "UPI ID",
+      "fieldtype": "Data",
+      "placeholder": "business@upi",
+      "section": "Default"
+    },
+    {
+      "fieldname": "upiPayeeName",
+      "label": "UPI Payee Name",
+      "fieldtype": "Data",
+      "placeholder": "Business Name",
+      "section": "Default"
     }
   ],
   "quickEditFields": [
@@ -17,6 +31,7 @@
     "currency",
     "fiscalYearStart",
     "fiscalYearEnd",
-    "gstin"
+    "gstin",
+    "upiId"
   ]
 }

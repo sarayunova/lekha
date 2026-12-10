@@ -44,8 +44,15 @@ export async function getInitializedPrintWindow(
     width: Math.floor(width * 28.333333), // pixels
     height: Math.floor(height * 28.333333), // pixels
     show: false,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+    },
   });
 
+  printWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await printWindow.loadFile(printFilePath);
   return printWindow;
 }

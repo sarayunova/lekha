@@ -132,6 +132,15 @@
     </div>
   </section>
 
+  <div
+    class="w-full mt-2 flex flex-col justify-center items-center"
+    v-if="print.upiQrSvg && doc.entryType === 'SalesInvoice' && !doc.isReturn"
+  >
+    <p class="text-xs font-semibold mb-1">{{ t`Scan to Pay via UPI` }}</p>
+    <img :src="print.upiQrSvg" alt="UPI QR" class="w-24 h-24" />
+    <p v-if="print.upiId" class="text-xs">{{ print.upiId }}</p>
+  </div>
+
   <div class="w-full mt-3 flex pb-5 flex-col justify-center items-center">
     <p class="pt-1 text-lg">***** Thank You Visit Again *****</p>
   </div>

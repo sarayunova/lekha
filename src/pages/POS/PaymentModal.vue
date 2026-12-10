@@ -48,6 +48,26 @@
         />
       </div>
 
+      <div
+        v-if="showUpiQrSection"
+        class="mt-4 p-3 border dark:border-gray-800 rounded flex items-center gap-4 bg-gray-50 dark:bg-gray-875"
+      >
+        <img
+          :src="upiQrDataUri"
+          alt="UPI QR"
+          class="w-24 h-24 rounded bg-white p-1 border"
+        />
+        <div class="text-xs text-gray-700 dark:text-gray-300 flex-1 min-w-0">
+          <p class="font-semibold text-sm text-gray-900 dark:text-gray-100">
+            {{ t`Scan to Pay via UPI` }}
+          </p>
+          <p class="truncate">{{ configuredUpiId }}</p>
+          <p v-if="upiPayableAmount > 0" class="font-semibold mt-1">
+            INR {{ upiPayableAmount.toFixed(2) }}
+          </p>
+        </div>
+      </div>
+
       <div class="mt-14 grid grid-cols-2 gap-6">
         <Currency
           v-show="showPaidChange"
@@ -225,6 +245,7 @@ import { fyo } from 'src/initFyo';
 import { isPesa } from 'fyo/utils';
 import { ModelNameEnum } from 'models/types';
 import { showToast } from 'src/utils/interactive';
+import { buildUpiQrDataUri, isValidUpiId } from 'regional/in/upi';
 
 export default defineComponent({
   name: 'PaymentModal',
@@ -264,6 +285,60 @@ export default defineComponent({
   computed: {
     isPaymentMethodIsCash(): boolean {
       return this.paymentMethod === 'Cash';
+    },
+    configuredUpiId(): string {
+      return (
+        (this.fyo.singles.AccountingSettings?.upiId as string | undefined)?.trim() ??
+        ''
+      );
+    },
+    upiPayableAmount(): number {
+      const paid = (this.paidAmount as Money | undefined)?.float ?? 0;
+      const transfer = (this.transferAmount as Money | undefined)?.float ?? 0;
+      const outstanding = this.sinvDoc?.outstandingAmount?.float ?? 0;
+      if (transfer > 0) {
+        return transfer;
+      }
+      if (paid > 0) {
+        return paid;
+      }
+      return outstanding > 0 ? outstanding : 0;
+    },
+    showUpiQrSection(): boolean {
+      return (
+        !this.isPaymentMethodIsCash &&
+        !!this.paymentMethod &&
+        isValidUpiId(this.configuredUpiId) &&
+        !this.sinvDoc?.isReturn &&
+        this.upiPayableAmount > 0
+      );
+    },
+    upiQrDataUri(): string {
+      if (!this.showUpiQrSection) {
+        return '';
+      }
+      const payeeName =
+        (
+          this.fyo.singles.AccountingSettings?.upiPayeeName as
+            | string
+            | undefined
+        )?.trim() ||
+        (
+          this.fyo.singles.AccountingSettings?.companyName as
+            | string
+            | undefined
+        )?.trim() ||
+        'Lekha';
+      return buildUpiQrDataUri(
+        {
+          pa: this.configuredUpiId,
+          pn: payeeName,
+          tr: this.sinvDoc?.name,
+          tn: this.sinvDoc?.name ? `POS ${this.sinvDoc.name}` : undefined,
+          am: this.upiPayableAmount,
+        },
+        120
+      ).qrDataUri;
     },
     balanceAmount(): Money {
       const grandTotal = this.sinvDoc?.grandTotal ?? fyo.pesa(0);

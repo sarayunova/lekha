@@ -17,6 +17,7 @@ import { DatabaseMethod } from '../utils/db/types';
 import { IPC_ACTIONS } from '../utils/messages';
 import { getUrlAndTokenString, sendError } from './contactMothership';
 import { getLanguageMap } from './getLanguageMap';
+import { checkPortableReleaseUpdate } from './registerAutoUpdaterListeners';
 import { getTemplates } from './getPrintTemplates';
 import { printHtmlDocument } from './printHtmlDocument';
 import {
@@ -150,16 +151,20 @@ export default function registerIpcMainActionListeners(main: Main) {
   });
 
   ipcMain.handle(IPC_ACTIONS.CHECK_FOR_UPDATES, async () => {
-    if (main.isDevelopment || main.checkedForUpdate || !main.updatesEnabled) {
+    if (main.isDevelopment || main.checkedForUpdate) {
       return;
     }
 
-    try {
-      await autoUpdater.checkForUpdates();
-    } catch {
-      // Logged by the autoUpdater 'error' listener.
-    }
     main.checkedForUpdate = true;
+    try {
+      if (main.updatesEnabled) {
+        await autoUpdater.checkForUpdates();
+      } else {
+        await checkPortableReleaseUpdate();
+      }
+    } catch {
+      // Logged by the autoUpdater 'error' listener or offline in portable mode.
+    }
   });
 
   ipcMain.handle(IPC_ACTIONS.GET_LANGUAGE_MAP, async (_, code: string) => {

@@ -68,12 +68,47 @@ export function getInvoiceActions(
   fyo: Fyo,
   schemaName: ModelNameEnum.SalesInvoice | ModelNameEnum.PurchaseInvoice
 ): Action[] {
-  return [
+  const actions: Action[] = [
     getMakePaymentAction(fyo),
     getMakeStockTransferAction(fyo, schemaName),
     getLedgerLinkAction(fyo),
     getMakeReturnDocAction(fyo),
   ];
+
+  if (schemaName === ModelNameEnum.SalesInvoice) {
+    actions.push(
+      {
+        label: fyo.t`Export e-Invoice JSON`,
+        group: fyo.t`GST`,
+        type: 'primary',
+        condition: (doc) =>
+          doc.isSubmitted &&
+          fyo.singles.AccountingSettings?.country === 'India',
+        action: async (doc) => {
+          const { exportSingleInvoiceCompliance } = await import(
+            'reports/GoodsAndServiceTax/gstComplianceExporter'
+          );
+          await exportSingleInvoiceCompliance(doc, 'einvoice');
+        },
+      },
+      {
+        label: fyo.t`Export e-Way Bill JSON`,
+        group: fyo.t`GST`,
+        type: 'primary',
+        condition: (doc) =>
+          doc.isSubmitted &&
+          fyo.singles.AccountingSettings?.country === 'India',
+        action: async (doc) => {
+          const { exportSingleInvoiceCompliance } = await import(
+            'reports/GoodsAndServiceTax/gstComplianceExporter'
+          );
+          await exportSingleInvoiceCompliance(doc, 'ewaybill');
+        },
+      }
+    );
+  }
+
+  return actions;
 }
 
 export async function getItemQtyMap(doc: SalesInvoice): Promise<ItemQtyMap> {

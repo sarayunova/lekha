@@ -38,9 +38,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: 'FrappeBooks Version'
+      label: 'Lekha Version'
       # description: Please enter your GitHub URL to provide a reproduction of the issue
-      placeholder: ex. 0.20.0
+      placeholder: ex. 1.2.0
     validations:
       required: true
 

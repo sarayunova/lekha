@@ -1,16 +1,15 @@
-# Contributing to Frappe Books
+# Contributing to Lekha
 
-If you are a Frappe Books user and want to contribute to improving it _without
+If you are a Lekha user and want to contribute to improving it _without
 writing code_, there are several things you can do:
 
-- **Inform us of issues** you face while using Frappe Books by [raising issues](https://github.com/frappe/books/issues/new).
-- **Add a language** you would like to use Frappe Books in by [contributing translation](https://github.com/frappe/books/wiki/Contributing-Translations).
-- **Share your thoughts** on Frappe Books by joining our [Telegram group](https://t.me/frappebooks).
-- **Use Frappe Books** for your accounting requirements and tell people about it.
+- **Inform us of issues** you face while using Lekha by [raising issues](https://github.com/sarayunova/lekha/issues/new).
+- **Add a language** you would like to use Lekha in by contributing translation CSVs under `translations/` in [sarayunova/lekha](https://github.com/sarayunova/lekha).
+- **Use Lekha** for your accounting requirements and tell people about it.
 
 ---
 
-If you want to contribute code to Frappe Books, please go through the following sections for tips and guidelines:
+If you want to contribute code to Lekha, please go through the following sections for tips and guidelines:
 
 - [Code Quality](#code-quality)
 - [Contributing Features](#contributing-features)
@@ -22,7 +21,7 @@ If you want to contribute code to Frappe Books, please go through the following 
 
 ## Code Quality
 
-A few rules of thumb to ensure that you're contributing maintainable code to Frappe Books:
+A few rules of thumb to ensure that you're contributing maintainable code to Lekha:
 
 - **Readability over succinctness**: If your succinct code takes longer to parse (as
   in read and understand) then it is bad code because we aren’t playing code
@@ -45,7 +44,7 @@ A few rules of thumb to ensure that you're contributing maintainable code to Fra
   if the code is esoteric for the sake of performance.
 - **Rebase don't merge**: Merge commits are ugly and should be used only to
   merge a large PR.
-- **Format your code**: Frappe Books uses `prettier` and `eslint` rules for code
+- **Format your code**: Lekha uses `prettier` and `eslint` rules for code
   styling and linting, please make sure you have run them and fixed your code
   accordingly before pushing.
 - **Use TypeScript**: Even the `*.vue` files should use TypeScript ([reference](https://vuejs.org/guide/typescript/overview.html#usage-in-single-file-components)).
@@ -56,7 +55,7 @@ When contributing features, these points should be ensured:
 
 ### Invisible until Required
 
-We strive to make Frappe Books as easy and simple to use as possible, and
+We strive to make Lekha as easy and simple to use as possible, and
 Progressive Disclosure is one of the design patterns that enables us to do this.
 
 - **Big Features**: ensure that the feature should be hidden using feature
@@ -79,8 +78,8 @@ A few rules of thumb to follow if your contributions alters the UI.
 - Ensure vertical and horizontal alignment. For text ensure vertical baseline
   alignment.
 - Simple Labels, ideally just a single word. Avoid overflow and word-breaks.
-- Child tables should have at most 5 columns. Extra columns should should be
-  jadded to the row edit form.
+- Child tables should have at most 5 columns. Extra columns should be
+  added to the row edit form.
 
 This website:
 [anthonyhobday.com/sideprojects/saferules](https://anthonyhobday.com/sideprojects/saferules/)
@@ -92,10 +91,8 @@ through the list. Do not break them without judgement.
 We know documentation and tests are boring, but they're important and we need
 you to add them for large changes.
 
-- **Documentation**: If the feature being added requires an explanation then
-  [documentation](https://docs.frappe.io/books/) should be updated in the
-  [frappe/books_docs](https://github.com/frappe/books_docs) repository.
-  _Add a link to the documentation PR in your feature PR._
+- **Documentation**: If the feature being added requires an explanation, update
+  the documentation in [sarayunova/lekha](https://github.com/sarayunova/lekha).
 - **Tests**: If your features alters business logic then tests should be added.
 
 ### PR Description

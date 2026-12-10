@@ -8,7 +8,7 @@ const root = dirname; // redundant, but is meant to keep with the previous line
 const buildDirPath = path.join(root, 'dist_electron', 'build');
 const packageDirPath = path.join(root, 'dist_electron', 'bundled');
 
-const frappeBooksConfig = {
+const lekhaConfig = {
   productName: 'Lekha',
   appId: 'com.liviverse.lekha',
   artifactName: '${productName}-v${version}-${os}-${arch}.${ext}',
@@ -56,11 +56,11 @@ const frappeBooksConfig = {
     target: [
       {
         target: 'nsis',
-        arch: ['x64'],
+        arch: ['x64', 'arm64'],
       },
       {
         target: 'portable',
-        arch: ['x64'],
+        arch: ['x64', 'arm64'],
       },
     ],
   },
@@ -96,4 +96,4 @@ const frappeBooksConfig = {
   },
 };
 
-export default frappeBooksConfig;
+export default lekhaConfig;

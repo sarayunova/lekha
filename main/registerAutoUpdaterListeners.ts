@@ -1,6 +1,29 @@
-import { app, dialog } from 'electron';
+import { app, dialog, shell } from 'electron';
 import { autoUpdater, UpdateInfo } from 'electron-updater';
 import { Main } from '../main';
+import { fetchLatestPortableRelease } from './portableUpdate';
+import { isSafeExternalUrl } from './security';
+
+export async function checkPortableReleaseUpdate(): Promise<void> {
+  const currentVersion = app.getVersion();
+  const result = await fetchLatestPortableRelease(currentVersion);
+  if (!result || !result.hasUpdate) {
+    return;
+  }
+
+  const option = await dialog.showMessageBox({
+    type: 'info',
+    title: 'Update Available',
+    message: `Lekha v${result.latestVersion} is available (installed: v${currentVersion}). Open the download page?`,
+    buttons: ['Download', 'Later'],
+    defaultId: 0,
+    cancelId: 1,
+  });
+
+  if (option.response === 0 && isSafeExternalUrl(result.releaseUrl)) {
+    await shell.openExternal(result.releaseUrl);
+  }
+}
 
 export default function registerAutoUpdaterListeners(main: Main) {
   autoUpdater.autoDownload = false;

@@ -181,36 +181,18 @@ export class DatabaseManager extends DatabaseDemuxBase {
 
   async #createBackup() {
     const { dbPath } = this.db ?? {};
-    if (!dbPath || process.env.IS_TEST) {
+    if (!dbPath || dbPath === ':memory:' || process.env.IS_TEST) {
       return;
     }
 
-    const backupPath = await this.#getBackupFilePath();
+    const version = await this.#getAppVersion();
+    const backupPath = getTimestampedBackupFilePath(dbPath, version);
     if (!backupPath) {
       return;
     }
 
-    const db = this.getDriver();
-    await db?.backup(backupPath).then(() => db.close());
-  }
-
-  async #getBackupFilePath() {
-    const { dbPath } = this.db ?? {};
-    if (dbPath === ':memory:' || !dbPath) {
-      return null;
-    }
-
-    let fileName = path.parse(dbPath).name;
-    if (fileName.endsWith('.books')) {
-      fileName = fileName.slice(0, -6);
-    }
-
-    const backupFolder = path.join(path.dirname(dbPath), 'backups');
-    const date = new Date().toISOString().split('T')[0];
-    const version = await this.#getAppVersion();
-    const backupFile = `${fileName}_${version}_${date}.books.db`;
-    fs.ensureDirSync(backupFolder);
-    return path.join(backupFolder, backupFile);
+    fs.ensureDirSync(path.dirname(backupPath));
+    await backupSqliteDatabase(dbPath, backupPath);
   }
 
   async #getAppVersion(): Promise<string> {
@@ -233,6 +215,56 @@ export class DatabaseManager extends DatabaseDemuxBase {
     }
 
     return BetterSQLite3(dbPath, { readonly: true });
+  }
+}
+
+export function getTimestampedBackupFilePath(
+  dbPath: string,
+  version: string,
+  now = new Date()
+): string | null {
+  if (!dbPath || dbPath === ':memory:') {
+    return null;
+  }
+
+  let fileName = path.parse(dbPath).name;
+  if (fileName.endsWith('.books')) {
+    fileName = fileName.slice(0, -6);
+  }
+
+  const backupFolder = path.join(path.dirname(dbPath), 'backups');
+  const stamp = now
+    .toISOString()
+    .replace(/[:.]/g, '-')
+    .replace('T', '_')
+    .slice(0, 19);
+  const safeVersion = (version || '0.0.0').replace(/[^a-zA-Z0-9._-]/g, '_');
+
+  let candidate = path.join(
+    backupFolder,
+    `${fileName}_${safeVersion}_${stamp}.books.db`
+  );
+  let suffix = 1;
+  while (fs.existsSync(candidate)) {
+    candidate = path.join(
+      backupFolder,
+      `${fileName}_${safeVersion}_${stamp}_${suffix}.books.db`
+    );
+    suffix += 1;
+  }
+
+  return candidate;
+}
+
+export async function backupSqliteDatabase(
+  dbPath: string,
+  backupPath: string
+): Promise<void> {
+  const db = BetterSQLite3(dbPath, { readonly: true });
+  try {
+    await db.backup(backupPath);
+  } finally {
+    db.close();
   }
 }
 

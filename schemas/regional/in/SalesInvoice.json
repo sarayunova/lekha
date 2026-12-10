@@ -1,0 +1,99 @@
+{
+  "name": "SalesInvoice",
+  "fields": [
+    {
+      "fieldname": "irn",
+      "label": "IRN",
+      "fieldtype": "Data",
+      "placeholder": "64-character Invoice Reference Number",
+      "tab": "GST Compliance",
+      "section": "e-Invoice"
+    },
+    {
+      "fieldname": "ackNo",
+      "label": "Ack No.",
+      "fieldtype": "Data",
+      "tab": "GST Compliance",
+      "section": "e-Invoice"
+    },
+    {
+      "fieldname": "ackDate",
+      "label": "Ack Date",
+      "fieldtype": "Date",
+      "tab": "GST Compliance",
+      "section": "e-Invoice"
+    },
+    {
+      "fieldname": "ewayBillNo",
+      "label": "e-Way Bill No.",
+      "fieldtype": "Data",
+      "tab": "GST Compliance",
+      "section": "e-Way Bill"
+    },
+    {
+      "fieldname": "ewayBillDate",
+      "label": "e-Way Bill Date",
+      "fieldtype": "Date",
+      "tab": "GST Compliance",
+      "section": "e-Way Bill"
+    },
+    {
+      "fieldname": "transMode",
+      "label": "Transport Mode",
+      "fieldtype": "Select",
+      "default": "1",
+      "options": [
+        { "value": "1", "label": "Road" },
+        { "value": "2", "label": "Rail" },
+        { "value": "3", "label": "Air" },
+        { "value": "4", "label": "Ship" }
+      ],
+      "tab": "GST Compliance",
+      "section": "Transport Details"
+    },
+    {
+      "fieldname": "transDistance",
+      "label": "Distance (km)",
+      "fieldtype": "Int",
+      "default": 0,
+      "tab": "GST Compliance",
+      "section": "Transport Details"
+    },
+    {
+      "fieldname": "transporterName",
+      "label": "Transporter Name",
+      "fieldtype": "Data",
+      "tab": "GST Compliance",
+      "section": "Transport Details"
+    },
+    {
+      "fieldname": "transporterId",
+      "label": "Transporter ID (GSTIN)",
+      "fieldtype": "Data",
+      "tab": "GST Compliance",
+      "section": "Transport Details"
+    },
+    {
+      "fieldname": "vehicleNo",
+      "label": "Vehicle No.",
+      "fieldtype": "Data",
+      "placeholder": "MH01AB1234",
+      "tab": "GST Compliance",
+      "section": "Transport Details"
+    },
+    {
+      "fieldname": "transDocNo",
+      "label": "Transport Doc No.",
+      "fieldtype": "Data",
+      "tab": "GST Compliance",
+      "section": "Transport Details"
+    },
+    {
+      "fieldname": "transDocDate",
+      "label": "Transport Doc Date",
+      "fieldtype": "Date",
+      "tab": "GST Compliance",
+      "section": "Transport Details"
+    }
+  ]
+}

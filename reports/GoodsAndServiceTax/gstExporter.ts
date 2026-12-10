@@ -122,17 +122,24 @@ interface B2CSInvRecord {
   csamt: number;
 }
 
+import { getGSTRComplianceExportActions } from './gstComplianceExporter';
+
 export default function getGSTRExportActions(report: BaseGSTR): Action[] {
   const exportExtention = ['csv', 'json'] as ExportExtention[];
 
-  return exportExtention.map((ext) => ({
-    group: `Export`,
-    label: ext.toUpperCase(),
-    type: 'primary',
-    action: async () => {
-      await exportReport(ext, report);
-    },
-  }));
+  return [
+    ...exportExtention.map(
+      (ext): Action => ({
+        group: `Export`,
+        label: ext.toUpperCase(),
+        type: 'primary',
+        action: async () => {
+          await exportReport(ext, report);
+        },
+      })
+    ),
+    ...getGSTRComplianceExportActions(report),
+  ];
 }
 
 async function exportReport(extention: ExportExtention, report: BaseGSTR) {

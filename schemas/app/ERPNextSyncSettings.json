@@ -33,7 +33,7 @@
       "default": false
     },
     {
-      "label": "FBooks Integration Version",
+      "label": "Lekha Integration Version",
       "fieldname": "integrationAppVersion",
       "fieldtype": "Data",
       "readOnly": true,

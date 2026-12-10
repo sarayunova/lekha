@@ -157,6 +157,29 @@
     </section>
   </footer>
 
+  <!-- UPI Payment QR -->
+  <section
+    class="mt-8 px-6 flex items-center gap-4"
+    v-if="print.upiQrSvg && doc.entryType === 'SalesInvoice' && !doc.isReturn"
+  >
+    <img :src="print.upiQrSvg" alt="UPI QR" class="w-28 h-28 border rounded" />
+    <div class="text-sm text-gray-800">
+      <p class="font-semibold text-base">{{ t`Pay via UPI` }}</p>
+      <p v-if="print.upiId">{{ t`UPI ID` }}: {{ print.upiId }}</p>
+      <p v-if="print.upiPayeeName">{{ print.upiPayeeName }}</p>
+    </div>
+  </section>
+
+  <!-- e-Invoice / e-Way Bill Info -->
+  <section
+    class="mt-4 px-6 text-sm text-gray-700"
+    v-if="doc.irn || doc.ewayBillNo"
+  >
+    <p v-if="doc.irn"><span class="font-semibold">IRN:</span> {{ doc.irn }}</p>
+    <p v-if="doc.ackNo"><span class="font-semibold">Ack No:</span> {{ doc.ackNo }}</p>
+    <p v-if="doc.ewayBillNo"><span class="font-semibold">e-Way Bill No:</span> {{ doc.ewayBillNo }}</p>
+  </section>
+
   <!-- Terms and Conditions -->
   <section
     class="mt-8 px-6"

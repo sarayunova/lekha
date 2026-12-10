@@ -133,7 +133,7 @@ export default {
     return { period: 'This Year' };
   },
   activated() {
-    docsPathRef.value = 'books/dashboard';
+    docsPathRef.value = 'dashboard';
   },
   deactivated() {
     docsPathRef.value = '';

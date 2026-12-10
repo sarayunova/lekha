@@ -3,6 +3,7 @@ import CommonForm from 'src/pages/CommonForm/CommonForm.vue';
 import Dashboard from 'src/pages/Dashboard/Dashboard.vue';
 import GetStarted from 'src/pages/GetStarted.vue';
 import ImportWizard from 'src/pages/ImportWizard.vue';
+import BankReconciliation from 'src/pages/BankReconciliation.vue';
 import TallyImport from 'src/pages/TallyImport.vue';
 import ListView from 'src/pages/ListView/ListView.vue';
 import PrintView from 'src/pages/PrintView/PrintView.vue';
@@ -107,6 +108,11 @@ const routes: RouteRecordRaw[] = [
     path: '/tally-import',
     name: 'Import from Tally',
     component: TallyImport,
+  },
+  {
+    path: '/bank-reconciliation',
+    name: 'Bank Reconciliation',
+    component: BankReconciliation,
   },
   {
     path: '/template-builder/:name',

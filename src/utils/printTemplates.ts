@@ -15,6 +15,7 @@ import {
 import { Money } from 'pesa';
 import { SalesInvoice } from 'models/baseModels/SalesInvoice/SalesInvoice';
 import { Payment } from 'models/baseModels/Payment/Payment';
+import { buildUpiQrDataUri, isValidUpiId } from 'regional/in/upi';
 
 export type PrintTemplateHint = {
   [key: string]: string | PrintTemplateHint | PrintTemplateHint[];
@@ -41,7 +42,7 @@ const printSettingsFields = [
   'displaytermsandconditions',
   'termsAndConditions',
 ];
-const accountingSettingsFields = ['gstin', 'taxId'];
+const accountingSettingsFields = ['gstin', 'taxId', 'upiId', 'upiPayeeName'];
 
 export async function getPrintTemplatePropValues(
   doc: Doc
@@ -112,6 +113,29 @@ export async function getPrintTemplatePropValues(
     ...printValues,
     ...accountingValues,
   };
+  const upiId = accountingValues.upiId as string | undefined;
+  if (
+    doc.schemaName === ModelNameEnum.SalesInvoice &&
+    !doc.isReturn &&
+    isValidUpiId(upiId)
+  ) {
+    const outstanding = (doc.outstandingAmount as Money | undefined)?.float ?? 0;
+    const grandTotal = (doc.grandTotal as Money | undefined)?.float ?? 0;
+    const payable = outstanding > 0 ? outstanding : grandTotal;
+    const payeeName =
+      (accountingValues.upiPayeeName as string | undefined)?.trim() ||
+      (printValues.companyName as string | undefined)?.trim() ||
+      'Lekha';
+    const { uri, qrDataUri } = buildUpiQrDataUri({
+      pa: upiId!,
+      pn: payeeName,
+      tr: doc.name,
+      tn: doc.name ? `Invoice ${doc.name}` : undefined,
+      am: payable > 0 ? payable : undefined,
+    });
+    (values.print as PrintTemplateData).upiUri = uri;
+    (values.print as PrintTemplateData).upiQrSvg = qrDataUri;
+  }
   const discountSchema = ['Invoice', 'Quote'];
   if (discountSchema.some((value) => doc.schemaName?.endsWith(value))) {
     (values.doc as PrintTemplateData).totalDiscount =
@@ -192,6 +216,8 @@ export function getPrintTemplatePropHints(schemaName: string, fyo: Fyo) {
   hints.print = {
     ...printSettingsHints,
     ...accountingSettingsHints,
+    upiUri: fyo.t`UPI Payment URI`,
+    upiQrSvg: fyo.t`UPI QR SVG`,
   };
 
   if (schemaName?.endsWith('Invoice')) {

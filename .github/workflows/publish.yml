@@ -11,25 +11,13 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Checkout Books
+      - name: Checkout Lekha
         uses: actions/checkout@v4
 
       - name: Install Dependencies
         run: |
           yarn set version 1.22.18
           yarn
-
-      - name: Set Error Log Creds
-        env:
-          ERR_LOG_KEY: ${{ secrets.ERR_LOG_KEY }}
-          ERR_LOG_URL: ${{ secrets.ERR_LOG_URL }}
-          ERR_LOG_SECRET: ${{ secrets.ERR_LOG_SECRET }}
-          TELEMETRY_URL: ${{ secrets.TELEMETRY_URL }}
-        run: |
-          echo $ERR_LOG_KEY > log_creds.txt
-          echo $ERR_LOG_SECRET >> log_creds.txt
-          echo $ERR_LOG_URL >> log_creds.txt
-          echo $TELEMETRY_URL >> log_creds.txt
 
       - name: Run build
         env:
@@ -56,25 +44,13 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Checkout Books
+      - name: Checkout Lekha
         uses: actions/checkout@v4
 
       - name: Install Dependencies
         run: |
           yarn set version 1.22.18
           yarn
-
-      - name: Set Error Log Creds
-        env:
-          ERR_LOG_KEY: ${{ secrets.ERR_LOG_KEY }}
-          ERR_LOG_URL: ${{ secrets.ERR_LOG_URL }}
-          ERR_LOG_SECRET: ${{ secrets.ERR_LOG_SECRET }}
-          TELEMETRY_URL: ${{ secrets.TELEMETRY_URL }}
-        run: |
-          echo $ERR_LOG_KEY > log_creds.txt
-          echo $ERR_LOG_SECRET >> log_creds.txt
-          echo $ERR_LOG_URL >> log_creds.txt
-          echo $TELEMETRY_URL >> log_creds.txt
 
       - name: Run build
         env:
@@ -101,25 +77,13 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Checkout Books
+      - name: Checkout Lekha
         uses: actions/checkout@v4
 
       - name: Install Dependencies
         run: |
           yarn set version 1.22.18
           yarn
-
-      - name: Set Error Log Creds
-        env:
-          ERR_LOG_KEY: ${{ secrets.ERR_LOG_KEY }}
-          ERR_LOG_URL: ${{ secrets.ERR_LOG_URL }}
-          ERR_LOG_SECRET: ${{ secrets.ERR_LOG_SECRET }}
-          TELEMETRY_URL: ${{ secrets.TELEMETRY_URL }}
-        run: |
-          echo $ERR_LOG_KEY > log_creds.txt
-          echo $ERR_LOG_SECRET >> log_creds.txt
-          echo $ERR_LOG_URL >> log_creds.txt
-          echo $TELEMETRY_URL >> log_creds.txt
 
       - name: Run build
         env:
@@ -149,23 +113,11 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Checkout Books
+      - name: Checkout Lekha
         uses: actions/checkout@v4
 
       - name: Install Dependencies
         run: yarn
-
-      - name: Set Error Log Creds
-        env:
-          ERR_LOG_KEY: ${{ secrets.ERR_LOG_KEY }}
-          ERR_LOG_URL: ${{ secrets.ERR_LOG_URL }}
-          ERR_LOG_SECRET: ${{ secrets.ERR_LOG_SECRET }}
-          TELEMETRY_URL: ${{ secrets.TELEMETRY_URL }}
-        run: |
-          echo $ERR_LOG_KEY > log_creds.txt
-          echo $ERR_LOG_SECRET >> log_creds.txt
-          echo $ERR_LOG_URL >> log_creds.txt
-          echo $TELEMETRY_URL >> log_creds.txt
 
       - name: Run build
         env:
@@ -187,7 +139,7 @@ jobs:
     needs: [build-macos, build-macos-arm, build-linux, build-windows]
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Books
+      - name: Checkout Lekha
         uses: actions/checkout@v4
 
       - name: Upload version-free Windows copies

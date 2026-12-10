@@ -1,10 +1,10 @@
 # Fyo
 
-This is the underlying framework that runs **Books**, at some point it may be
+This is the underlying framework that runs **Lekha**, at some point it may be
 removed into a separate repo, but as of now it's in gestation.
 
 The reason for maintaining a framework is to allow for varied backends.
-Currently Books runs on the electron renderer process and all db stuff happens
+Currently Lekha runs on the electron renderer process and all db stuff happens
 on the electron main process which has access to nodelibs. As the development
 of `Fyo` progresses it will allow for a browser frontend and a node server
 backend.
@@ -13,15 +13,15 @@ This platform variablity will be handled by code in the `fyo/demux` subdirectory
 
 ## Pre Req
 
-**Singleton**: The `Fyo` class is used as a singleton throughout Books, this
+**Singleton**: The `Fyo` class is used as a singleton throughout Lekha, this
 allows for a single source of truth and a common interface to access different
 modules such as `db`, `doc` an `auth`.
 
-**Localization**: Since Books' functionality changes depending on region,
+**Localization**: Since Lekha's functionality changes depending on region,
 regional information (`countryCode`) is required in the initialization process.
 
 **`Doc`**: This is `fyo`'s abstraction for an ORM, the associated files are
-located in `model/doc.ts`, all classes exported from `books/models` extend this.
+located in `model/doc.ts`, all classes exported from `models/` extend this.
 
 ### Terminology
 

@@ -248,7 +248,7 @@
 import { fyo } from 'src/initFyo';
 import { getBgTextColorClass } from 'src/utils/colors';
 import { searcherKey, shortcutsKey } from 'src/utils/injectionKeys';
-import { docsPathMap } from 'src/utils/misc';
+import { docsPathMap, getDocsUrl } from 'src/utils/misc';
 import {
   SearchGroup,
   SearchItems,
@@ -357,7 +357,7 @@ export default defineComponent({
   },
   methods: {
     openDocs() {
-      ipc.openLink('https://docs.frappe.io/' + docsPathMap.Search);
+      ipc.openLink(getDocsUrl(docsPathMap.Search));
     },
     getShortcuts() {
       const ifOpen = (cb: Function) => () => this.openModal && cb();

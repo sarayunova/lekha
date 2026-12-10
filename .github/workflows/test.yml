@@ -12,7 +12,14 @@ on:
 
 jobs:
   setup_and_test:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Setup node
         uses: actions/setup-node@v4
@@ -22,7 +29,7 @@ jobs:
       - name: Set yarn version
         run: yarn set version 1.22.18
 
-      - name: Checkout Books
+      - name: Checkout Lekha
         uses: actions/checkout@v4
 
       - name: Install Dependencies
@@ -42,7 +49,7 @@ jobs:
       - name: Set yarn version
         run: yarn set version 1.22.18
 
-      - name: Checkout Books
+      - name: Checkout Lekha
         uses: actions/checkout@v4
 
       - name: Install Dependencies

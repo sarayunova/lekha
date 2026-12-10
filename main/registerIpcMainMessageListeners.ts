@@ -2,6 +2,9 @@ import { ipcMain, Menu, shell } from 'electron';
 import { Main } from '../main';
 import { IPC_MESSAGES } from '../utils/messages';
 import { emitMainProcessError } from 'backend/helpers';
+import config from 'utils/config';
+import type { ConfigMap } from 'fyo/core/types';
+import { isSafeExternalUrl } from './security';
 
 export default function registerIpcMainMessageListeners(main: Main) {
   ipcMain.on(IPC_MESSAGES.OPEN_MENU, (event) => {
@@ -46,10 +49,35 @@ export default function registerIpcMainMessageListeners(main: Main) {
   });
 
   ipcMain.on(IPC_MESSAGES.OPEN_EXTERNAL, (_, link: string) => {
+    if (!isSafeExternalUrl(link)) {
+      return;
+    }
     shell.openExternal(link).catch((err) => emitMainProcessError(err));
   });
 
   ipcMain.on(IPC_MESSAGES.SHOW_ITEM_IN_FOLDER, (_, filePath: string) => {
     return shell.showItemInFolder(filePath);
+  });
+
+  ipcMain.on(IPC_MESSAGES.STORE_GET, (event, key: keyof ConfigMap) => {
+    event.returnValue =
+      typeof key === 'string' && key.length ? config.get(key) : undefined;
+  });
+
+  ipcMain.on(
+    IPC_MESSAGES.STORE_SET,
+    (event, key: keyof ConfigMap, value: ConfigMap[keyof ConfigMap]) => {
+      if (typeof key === 'string' && key.length) {
+        config.set(key, value);
+      }
+      event.returnValue = true;
+    }
+  );
+
+  ipcMain.on(IPC_MESSAGES.STORE_DELETE, (event, key: keyof ConfigMap) => {
+    if (typeof key === 'string' && key.length) {
+      config.delete(key);
+    }
+    event.returnValue = true;
   });
 }

@@ -6,7 +6,7 @@ respect to this goal. This is information is allowed as long as it is not
 dynamic, which is impossible anyways as the files are data (`.json`, not `.js`)
 
 If any field has to have a dynamic value, it should be added to the controller
-file by the same name, check the `books/models` subdirectory for this.
+file by the same name, check the `models/` subdirectory for this.
 
 There are a few types of schemas:
 
@@ -18,7 +18,7 @@ There are a few types of schemas:
   points to an Abstract schema.
 - **Complete**: Schemas which are neither abstract nor stub.
 
-For more detail on the meta structure of the schema check `books/schemas/types.ts`.
+For more detail on the meta structure of the schema check `schemas/types.ts`.
 
 ## Final Schema
 

@@ -10,6 +10,7 @@ import {
   BrowserWindow,
   BrowserWindowConstructorOptions,
   protocol,
+  session,
 } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import fs from 'fs/promises';
@@ -19,6 +20,10 @@ import registerAutoUpdaterListeners from './main/registerAutoUpdaterListeners';
 import registerIpcMainActionListeners from './main/registerIpcMainActionListeners';
 import registerIpcMainMessageListeners from './main/registerIpcMainMessageListeners';
 import registerProcessListeners from './main/registerProcessListeners';
+import {
+  isAllowedNavigationUrl,
+  resolveSafeAppFilePath,
+} from './main/security';
 
 export class Main {
   title = 'Lekha';
@@ -106,7 +111,10 @@ export class Main {
       webPreferences: {
         contextIsolation: true,
         nodeIntegration: false,
-        sandbox: false,
+        sandbox: true,
+        webSecurity: true,
+        allowRunningInsecureContent: false,
+        webviewTag: false,
         preload,
       },
       autoHideMenuBar: true,
@@ -128,6 +136,12 @@ export class Main {
   }
 
   async createWindow() {
+    session.defaultSession.setPermissionRequestHandler(
+      (_webContents, _permission, callback) => {
+        callback(false);
+      }
+    );
+
     const options = this.getOptions();
     this.mainWindow = new BrowserWindow(options);
 
@@ -137,12 +151,11 @@ export class Main {
       this.registerAppProtocol();
     }
 
+    this.setMainWindowListeners();
     await this.mainWindow.loadURL(this.winURL);
     if (this.isDevelopment && !this.isTest) {
       this.mainWindow.webContents.openDevTools();
     }
-
-    this.setMainWindowListeners();
   }
 
   setViteServerURL() {
@@ -174,6 +187,16 @@ export class Main {
       this.mainWindow = null;
     });
 
+    this.mainWindow.webContents.setWindowOpenHandler(() => ({
+      action: 'deny',
+    }));
+
+    this.mainWindow.webContents.on('will-navigate', (event, url) => {
+      if (!isAllowedNavigationUrl(url, this.winURL)) {
+        event.preventDefault();
+      }
+    });
+
     this.mainWindow.webContents.on('did-fail-load', () => {
       this.mainWindow!.loadURL(this.winURL).catch((err) =>
         emitMainProcessError(err)
@@ -188,22 +211,20 @@ export class Main {
  * protocol.
  */
 async function appProtocolHandler(request: Request): Promise<Response> {
-  const { pathname, host } = new URL(request.url);
-  const filePath = path.join(
-    __dirname,
-    'src',
-    decodeURI(host),
-    decodeURI(pathname)
-  );
+  const srcRoot = path.join(__dirname, 'src');
+  const resolved = resolveSafeAppFilePath(srcRoot, request.url);
+  if (!resolved.ok) {
+    return new Response(null, { status: resolved.status });
+  }
 
   let data: Buffer;
   try {
-    data = await fs.readFile(filePath);
+    data = await fs.readFile(resolved.filePath);
   } catch {
     return new Response(null, { status: 404 });
   }
 
-  const extension = path.extname(filePath).toLowerCase();
+  const extension = path.extname(resolved.filePath).toLowerCase();
   const mimeType =
     {
       '.js': 'text/javascript',
@@ -211,6 +232,9 @@ async function appProtocolHandler(request: Request): Promise<Response> {
       '.html': 'text/html',
       '.svg': 'image/svg+xml',
       '.json': 'application/json',
+      '.png': 'image/png',
+      '.woff': 'font/woff',
+      '.woff2': 'font/woff2',
     }[extension] ?? '';
 
   return new Response(data, { headers: { 'Content-Type': mimeType } });
