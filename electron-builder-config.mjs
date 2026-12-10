@@ -56,11 +56,11 @@ const lekhaConfig = {
     target: [
       {
         target: 'nsis',
-        arch: ['x64', 'arm64'],
+        arch: ['x64'],
       },
       {
         target: 'portable',
-        arch: ['x64', 'arm64'],
+        arch: ['x64'],
       },
     ],
   },
