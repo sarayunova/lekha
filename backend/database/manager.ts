@@ -193,6 +193,7 @@ export class DatabaseManager extends DatabaseDemuxBase {
 
     fs.ensureDirSync(path.dirname(backupPath));
     await backupSqliteDatabase(dbPath, backupPath);
+    await pruneDbBackups(dbPath);
   }
 
   async #getAppVersion(): Promise<string> {
@@ -218,6 +219,21 @@ export class DatabaseManager extends DatabaseDemuxBase {
   }
 }
 
+export interface DbBackupEntry {
+  name: string;
+  filePath: string;
+  size: number;
+  modified: string;
+}
+
+function getDbBaseName(dbPath: string): string {
+  let fileName = path.parse(dbPath).name;
+  if (fileName.endsWith('.books')) {
+    fileName = fileName.slice(0, -6);
+  }
+  return fileName;
+}
+
 export function getTimestampedBackupFilePath(
   dbPath: string,
   version: string,
@@ -227,11 +243,7 @@ export function getTimestampedBackupFilePath(
     return null;
   }
 
-  let fileName = path.parse(dbPath).name;
-  if (fileName.endsWith('.books')) {
-    fileName = fileName.slice(0, -6);
-  }
-
+  const fileName = getDbBaseName(dbPath);
   const backupFolder = path.join(path.dirname(dbPath), 'backups');
   const stamp = now
     .toISOString()
@@ -266,6 +278,107 @@ export async function backupSqliteDatabase(
   } finally {
     db.close();
   }
+}
+
+export async function listDbBackups(dbPath: string): Promise<DbBackupEntry[]> {
+  if (!dbPath || dbPath === ':memory:') {
+    return [];
+  }
+
+  const backupFolder = path.join(path.dirname(dbPath), 'backups');
+  if (!(await fs.pathExists(backupFolder))) {
+    return [];
+  }
+
+  const prefix = `${getDbBaseName(dbPath)}_`;
+  const entries = await fs.readdir(backupFolder);
+  const results: (DbBackupEntry & { mtimeMs: number })[] = [];
+
+  for (const name of entries) {
+    if (!name.startsWith(prefix) || !name.endsWith('.books.db')) {
+      continue;
+    }
+    const filePath = path.join(backupFolder, name);
+    const stat = await fs.stat(filePath);
+    if (!stat.isFile()) {
+      continue;
+    }
+    results.push({
+      name,
+      filePath,
+      size: stat.size,
+      modified: stat.mtime.toISOString(),
+      mtimeMs: stat.mtimeMs,
+    });
+  }
+
+  results.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  return results.map(({ name, filePath, size, modified }) => ({
+    name,
+    filePath,
+    size,
+    modified,
+  }));
+}
+
+export async function pruneDbBackups(
+  dbPath: string,
+  keepCount = 10
+): Promise<number> {
+  if (keepCount < 1) {
+    return 0;
+  }
+
+  const backups = await listDbBackups(dbPath);
+  const toDelete = backups.slice(keepCount);
+  for (const entry of toDelete) {
+    await fs.unlink(entry.filePath);
+  }
+  return toDelete.length;
+}
+
+export async function createManualDbBackup(
+  dbPath: string,
+  version: string,
+  keepCount = 10
+): Promise<string | null> {
+  const backupPath = getTimestampedBackupFilePath(dbPath, version);
+  if (!backupPath || !(await fs.pathExists(dbPath))) {
+    return null;
+  }
+
+  await fs.ensureDir(path.dirname(backupPath));
+  await backupSqliteDatabase(dbPath, backupPath);
+  await pruneDbBackups(dbPath, keepCount);
+  return backupPath;
+}
+
+export async function restoreDbBackup(
+  targetDbPath: string,
+  backupFilePath: string
+): Promise<void> {
+  if (!(await fs.pathExists(backupFilePath))) {
+    throw new DatabaseError(`Backup file not found: ${backupFilePath}`);
+  }
+
+  const expectedFolder = path.resolve(path.dirname(targetDbPath), 'backups');
+  const resolvedBackup = path.resolve(backupFilePath);
+  if (!resolvedBackup.startsWith(expectedFolder + path.sep)) {
+    throw new DatabaseError('Backup file must reside in company backups folder.');
+  }
+
+  if (await fs.pathExists(targetDbPath)) {
+    const safetyPath = getTimestampedBackupFilePath(
+      targetDbPath,
+      'pre-restore'
+    );
+    if (safetyPath) {
+      await fs.ensureDir(path.dirname(safetyPath));
+      await backupSqliteDatabase(targetDbPath, safetyPath);
+    }
+  }
+
+  await backupSqliteDatabase(resolvedBackup, targetDbPath);
 }
 
 export default new DatabaseManager();

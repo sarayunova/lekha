@@ -1,3 +1,5 @@
+import { AccountsPayableAging } from './AccountsPayableAging';
+import { AccountsReceivableAging } from './AccountsReceivableAging';
 import { BalanceSheet } from './BalanceSheet/BalanceSheet';
 import { GeneralLedger } from './GeneralLedger/GeneralLedger';
 import { GSTR1 } from './GoodsAndServiceTax/GSTR1';
@@ -13,6 +15,8 @@ export const reports = {
   ProfitAndLoss,
   BalanceSheet,
   TrialBalance,
+  AccountsReceivableAging,
+  AccountsPayableAging,
   GSTR1,
   GSTR2,
   GSTR3B,

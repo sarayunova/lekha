@@ -143,6 +143,16 @@ function getReportSidebar() {
         name: 'trial-balance',
         route: '/report/TrialBalance',
       },
+      {
+        label: t`Receivable Aging`,
+        name: 'accounts-receivable-aging',
+        route: '/report/AccountsReceivableAging',
+      },
+      {
+        label: t`Payable Aging`,
+        name: 'accounts-payable-aging',
+        route: '/report/AccountsPayableAging',
+      },
     ],
   };
 }

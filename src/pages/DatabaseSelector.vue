@@ -297,6 +297,24 @@
             class="
               ms-auto
               p-2
+              hover:bg-blue-100
+              dark:hover:bg-blue-900 dark:hover:bg-opacity-40
+              rounded-full
+              w-8
+              h-8
+              text-gray-600
+              dark:text-gray-400
+              hover:text-blue-600
+              dark:hover:text-blue-300
+            "
+            :title="t`Backups & Restore`"
+            @click.stop="() => openBackupsModal(file)"
+          >
+            <feather-icon name="archive" class="w-4 h-4" />
+          </button>
+          <button
+            class="
+              p-2
               hover:bg-red-200
               dark:hover:bg-red-900 dark:hover:bg-opacity-40
               rounded-full
@@ -307,6 +325,7 @@
               hover:text-red-400
               dark:hover:text-red-200
             "
+            :title="t`Delete Company`"
             @click.stop="() => deleteDb(i)"
           >
             <feather-icon name="x" class="w-4 h-4" />
@@ -406,6 +425,67 @@
         </div>
       </div>
     </Modal>
+
+    <!-- Backups & Restore Modal -->
+    <Modal :open-modal="backupsModalOpen" @closemodal="backupsModalOpen = false">
+      <div class="p-4 text-gray-900 dark:text-gray-100 w-form flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-semibold select-none">
+              {{ t`Backups — ${backupTargetFile?.companyName ?? ''}` }}
+            </h2>
+            <p class="text-xs text-gray-500 truncate max-w-xs">
+              {{ backupTargetFile?.dbPath }}
+            </p>
+          </div>
+          <Button
+            type="primary"
+            :disabled="backupBusy"
+            @click="createManualBackup"
+          >
+            {{ backupBusy ? t`Working...` : t`Create Backup` }}
+          </Button>
+        </div>
+
+        <div
+          class="
+            border
+            dark:border-gray-800
+            rounded-md
+            max-h-64
+            overflow-y-auto
+            divide-y
+            dark:divide-gray-800
+          "
+        >
+          <div
+            v-if="!backupsList.length"
+            class="p-6 text-center text-sm text-gray-500 dark:text-gray-400"
+          >
+            {{ t`No backups found yet for this company.` }}
+          </div>
+          <div
+            v-for="b in backupsList"
+            :key="b.filePath"
+            class="p-2.5 flex items-center justify-between gap-3 text-sm"
+          >
+            <div class="min-w-0">
+              <div class="font-medium truncate">{{ b.name }}</div>
+              <div class="text-xs text-gray-500">
+                {{ formatDate(b.modified) }} · {{ formatBytes(b.size) }}
+              </div>
+            </div>
+            <Button :disabled="backupBusy" @click="confirmRestoreBackup(b)">
+              {{ t`Restore` }}
+            </Button>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <Button @click="backupsModalOpen = false">{{ t`Close` }}</Button>
+        </div>
+      </div>
+    </Modal>
   </div>
 </template>
 <script lang="ts">
@@ -419,10 +499,10 @@ import FeatherIcon from 'src/components/FeatherIcon.vue';
 import Loading from 'src/components/Loading.vue';
 import Modal from 'src/components/Modal.vue';
 import { fyo } from 'src/initFyo';
-import { showDialog } from 'src/utils/interactive';
+import { showDialog, showToast } from 'src/utils/interactive';
 import { updateConfigFiles } from 'src/utils/misc';
 import { deleteDb, getSavePath, getSelectedFilePath } from 'src/utils/ui';
-import type { ConfigFilesWithModified } from 'utils/types';
+import type { ConfigFilesWithModified, DbBackupEntry } from 'utils/types';
 import { defineComponent } from 'vue';
 
 export default defineComponent({
@@ -444,6 +524,10 @@ export default defineComponent({
       creatingDemo: false,
       loadingDatabase: false,
       files: [],
+      backupsModalOpen: false,
+      backupTargetFile: null,
+      backupsList: [],
+      backupBusy: false,
     } as {
       openModal: boolean;
       baseCount: number;
@@ -452,6 +536,10 @@ export default defineComponent({
       creatingDemo: boolean;
       loadingDatabase: boolean;
       files: ConfigFilesWithModified[];
+      backupsModalOpen: boolean;
+      backupTargetFile: ConfigFilesWithModified | null;
+      backupsList: DbBackupEntry[];
+      backupBusy: boolean;
     };
   },
   async mounted() {
@@ -472,6 +560,84 @@ export default defineComponent({
     },
     formatDate(isoDate: string) {
       return DateTime.fromISO(isoDate).toRelative();
+    },
+    formatBytes(bytes: number) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    },
+    async openBackupsModal(file: ConfigFilesWithModified) {
+      this.backupTargetFile = file;
+      this.backupsModalOpen = true;
+      await this.refreshBackups();
+    },
+    async refreshBackups() {
+      if (!this.backupTargetFile) {
+        this.backupsList = [];
+        return;
+      }
+      const res = await ipc.db.listBackups(this.backupTargetFile.dbPath);
+      this.backupsList = res.data ?? [];
+    },
+    async createManualBackup() {
+      if (!this.backupTargetFile || this.backupBusy) {
+        return;
+      }
+      this.backupBusy = true;
+      try {
+        const res = await ipc.db.createBackup(this.backupTargetFile.dbPath);
+        if (res.error) {
+          showToast({ type: 'error', message: res.error.message });
+          return;
+        }
+        showToast({ type: 'success', message: this.t`Backup created.` });
+        await this.refreshBackups();
+      } finally {
+        this.backupBusy = false;
+      }
+    },
+    async confirmRestoreBackup(backup: DbBackupEntry) {
+      if (!this.backupTargetFile) {
+        return;
+      }
+      const target = this.backupTargetFile;
+      await showDialog({
+        title: this.t`Restore ${target.companyName}?`,
+        detail: this.t`A safety snapshot will be created before restoring from ${backup.name}.`,
+        type: 'warning',
+        buttons: [
+          {
+            label: this.t`Restore`,
+            isPrimary: true,
+            action: async () => {
+              this.backupBusy = true;
+              try {
+                const res = await ipc.db.restoreBackup(
+                  target.dbPath,
+                  backup.filePath
+                );
+                if (res.error) {
+                  showToast({ type: 'error', message: res.error.message });
+                  return;
+                }
+                showToast({
+                  type: 'success',
+                  message: this.t`Database restored from ${backup.name}.`,
+                });
+                await this.setFiles();
+                await this.refreshBackups();
+              } finally {
+                this.backupBusy = false;
+              }
+            },
+          },
+          {
+            label: this.t`Cancel`,
+            isEscape: true,
+            action: () => null,
+          },
+        ],
+      });
     },
     async deleteDb(i: number) {
       const file = this.files[i];

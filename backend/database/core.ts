@@ -340,14 +340,86 @@ export default class DatabaseCore extends DatabaseBase {
   }
 
   async rename(schemaName: string, oldName: string, newName: string) {
-    /**
-     * Rename is expensive mostly won't allow it.
-     * TODO: rename all links
-     * TODO: rename in childtables
-     */
-    await this.knex!(schemaName)
-      .update({ name: newName })
-      .where('name', oldName);
+    if (!oldName || !newName || oldName === newName) {
+      return;
+    }
+
+    await this.knex!.transaction(async (trx) => {
+      await trx(schemaName).update({ name: newName }).where('name', oldName);
+
+      const hasSingleValue = await trx.schema.hasTable('SingleValue');
+      for (const schema of Object.values(this.schemaMap)) {
+        if (!schema || schema.isAbstract) {
+          continue;
+        }
+
+        if (schema.isSingle) {
+          if (!hasSingleValue) {
+            continue;
+          }
+          for (const field of schema.fields) {
+            if (
+              field.fieldtype === FieldTypeEnum.Link &&
+              field.target === schemaName
+            ) {
+              await trx('SingleValue')
+                .update({ value: newName })
+                .where({
+                  parent: schema.name,
+                  fieldname: field.fieldname,
+                  value: oldName,
+                });
+            } else if (field.fieldtype === FieldTypeEnum.DynamicLink) {
+              const refRow = (await trx('SingleValue')
+                .select('value')
+                .where({
+                  parent: schema.name,
+                  fieldname: field.references,
+                })
+                .first()) as { value?: string } | undefined;
+              if (refRow?.value === schemaName) {
+                await trx('SingleValue')
+                  .update({ value: newName })
+                  .where({
+                    parent: schema.name,
+                    fieldname: field.fieldname,
+                    value: oldName,
+                  });
+              }
+            }
+          }
+          continue;
+        }
+
+        if (!(await trx.schema.hasTable(schema.name))) {
+          continue;
+        }
+
+        if (schema.isChild) {
+          await trx(schema.name)
+            .update({ parent: newName })
+            .where({ parent: oldName, parentSchemaName: schemaName });
+        }
+
+        for (const field of schema.fields) {
+          if (
+            field.fieldtype === FieldTypeEnum.Link &&
+            field.target === schemaName
+          ) {
+            await trx(schema.name)
+              .update({ [field.fieldname]: newName })
+              .where(field.fieldname, oldName);
+          } else if (field.fieldtype === FieldTypeEnum.DynamicLink) {
+            await trx(schema.name)
+              .update({ [field.fieldname]: newName })
+              .where({
+                [field.fieldname]: oldName,
+                [field.references]: schemaName,
+              });
+          }
+        }
+      }
+    });
   }
 
   async update(schemaName: string, fieldValueMap: FieldValueMap) {

@@ -45,6 +45,9 @@ export enum IPC_ACTIONS {
   DB_CALL = 'db-call',
   DB_BESPOKE = 'db-bespoke',
   DB_SCHEMA = 'db-schema',
+  DB_BACKUP_LIST = 'db-backup-list',
+  DB_BACKUP_CREATE = 'db-backup-create',
+  DB_BACKUP_RESTORE = 'db-backup-restore',
 }
 
 // ipcMain.send(...)

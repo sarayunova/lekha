@@ -80,6 +80,13 @@ export interface ConfigFilesWithModified extends ConfigFile {
   modified: string;
 }
 
+export interface DbBackupEntry {
+  name: string;
+  filePath: string;
+  size: number;
+  modified: string;
+}
+
 export const searchGroups = [
   'Docs',
   'List',

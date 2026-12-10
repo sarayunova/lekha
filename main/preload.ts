@@ -12,6 +12,7 @@ import { IPC_ACTIONS, IPC_CHANNELS, IPC_MESSAGES } from 'utils/messages';
 import type {
   ConfigFilesWithModified,
   Creds,
+  DbBackupEntry,
   LanguageMap,
   SelectFileOptions,
   SelectFileReturn,
@@ -257,6 +258,28 @@ const ipc = {
         IPC_ACTIONS.DB_BESPOKE,
         method,
         ...args
+      )) as BackendResponse;
+    },
+
+    async listBackups(dbPath: string) {
+      return (await ipcRenderer.invoke(
+        IPC_ACTIONS.DB_BACKUP_LIST,
+        dbPath
+      )) as BackendResponse & { data?: DbBackupEntry[] };
+    },
+
+    async createBackup(dbPath: string) {
+      return (await ipcRenderer.invoke(
+        IPC_ACTIONS.DB_BACKUP_CREATE,
+        dbPath
+      )) as BackendResponse & { data?: string | null };
+    },
+
+    async restoreBackup(targetDbPath: string, backupFilePath: string) {
+      return (await ipcRenderer.invoke(
+        IPC_ACTIONS.DB_BACKUP_RESTORE,
+        targetDbPath,
+        backupFilePath
       )) as BackendResponse;
     },
   },

@@ -11,7 +11,11 @@ import { constants } from 'fs';
 import fs from 'fs-extra';
 import path from 'path';
 import { SelectFileOptions, SelectFileReturn } from 'utils/types';
-import databaseManager from '../backend/database/manager';
+import databaseManager, {
+  createManualDbBackup,
+  listDbBackups,
+  restoreDbBackup,
+} from '../backend/database/manager';
 import { Main } from '../main';
 import { DatabaseMethod } from '../utils/db/types';
 import { IPC_ACTIONS } from '../utils/messages';
@@ -50,7 +54,9 @@ export default function registerIpcMainActionListeners(main: Main) {
         root = app.getPath('userData');
       }
 
-      if (main.isDevelopment) {
+      if (main.isTest) {
+        root = app.getPath('temp');
+      } else if (main.isDevelopment) {
         root = 'dbs';
       }
 
@@ -302,4 +308,38 @@ export default function registerIpcMainActionListeners(main: Main) {
       return databaseManager.getSchemaMap();
     });
   });
+
+  ipcMain.handle(IPC_ACTIONS.DB_BACKUP_LIST, async (_, dbPath: string) => {
+    return await getErrorHandledReponse(async () => {
+      return await listDbBackups(dbPath);
+    });
+  });
+
+  ipcMain.handle(IPC_ACTIONS.DB_BACKUP_CREATE, async (_, dbPath: string) => {
+    return await getErrorHandledReponse(async () => {
+      let version = app.getVersion();
+      if (main.isDevelopment) {
+        try {
+          const packageJson = await fs.readFile('package.json', 'utf-8');
+          version = (JSON.parse(packageJson) as { version: string }).version;
+        } catch {
+          // fallback to app.getVersion()
+        }
+      }
+      return await createManualDbBackup(dbPath, version);
+    });
+  });
+
+  ipcMain.handle(
+    IPC_ACTIONS.DB_BACKUP_RESTORE,
+    async (_, targetDbPath: string, backupFilePath: string) => {
+      return await getErrorHandledReponse(async () => {
+        if (databaseManager.db?.dbPath === targetDbPath) {
+          await databaseManager.call('close');
+        }
+        await restoreDbBackup(targetDbPath, backupFilePath);
+        return true;
+      });
+    }
+  );
 }

@@ -119,6 +119,8 @@ export const docsPathMap: Record<string, string | undefined> = {
   ProfitAndLoss: 'profit-and-loss',
   BalanceSheet: 'balance-sheet',
   TrialBalance: 'trial-balance',
+  AccountsReceivableAging: 'receivable-aging',
+  AccountsPayableAging: 'payable-aging',
 
   // Transactions
   [ModelNameEnum.SalesInvoice]: 'sales-invoices',

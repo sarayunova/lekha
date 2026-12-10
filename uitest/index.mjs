@@ -1,3 +1,5 @@
+import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { _electron } from 'playwright';
 import { fileURLToPath } from 'url';
@@ -6,9 +8,13 @@ import test from 'tape';
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(dirname, '..');
 const appSourcePath = path.join(root, 'dist_electron', 'build', 'main.js');
+const tempUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'lekha-uitest-'));
 
 (async function run() {
-  const electronApp = await _electron.launch({ args: [appSourcePath] });
+  const electronApp = await _electron.launch({
+    args: [`--user-data-dir=${tempUserData}`, appSourcePath],
+    env: { ...process.env, IS_TEST: 'true' },
+  });
   const window = await electronApp.firstWindow();
   window.setDefaultTimeout(60_000);
 
@@ -93,6 +99,8 @@ const appSourcePath = path.join(root, 'dist_electron', 'build', 'main.js');
 
   test('close app', async (t) => {
     await electronApp.close();
+    fs.rmSync(tempUserData, { recursive: true, force: true });
+    fs.rmSync(path.join(os.tmpdir(), 'Lekha'), { recursive: true, force: true });
     t.ok(true, 'app closed without errors');
   });
 })();
